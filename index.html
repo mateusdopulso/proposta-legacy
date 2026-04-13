@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proposta Legacy × Mateus Cremon</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700;900&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:   #0A0A08;
+  --off:   #F4F1EA;
+  --pulse: #C8FF00;
+  --p2:    #A8D900;
+  --red:   #E24B4A;
+  --dim:   rgba(244,241,234,.45);
+  --dim2:  rgba(244,241,234,.18);
+  --brd:   rgba(200,255,0,.09);
+  --D: 'Unbounded', sans-serif;
+  --M: 'DM Mono', monospace;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:100%; height:100%; overflow:hidden; }
+body {
+  background: var(--ink);
+  color: var(--off);
+  font-family: var(--M);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+/* ─── DECK ─── */
+#deck {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  transition: transform .65s cubic-bezier(.77,0,.18,1);
+}
+.slide {
+  min-width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 40px 60px 56px;
+  position: relative;
+  gap: 0;
+}
+
+/* ─── DOTS ─── */
+#dots {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 7px;
+  z-index: 200;
+}
+.dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--dim2);
+  cursor: pointer;
+  transition: background .25s, transform .25s;
+}
+.dot.active { background: var(--pulse); transform: scale(1.5); }
+
+/* ─── NAV ─── */
+#nav {
+  position: fixed;
+  bottom: 20px;
+  right: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--M);
+  font-size: 9px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--dim2);
+  cursor: pointer;
+  z-index: 200;
+  user-select: none;
+  transition: color .2s;
+}
+#nav:hover { color: var(--pulse); }
+#nav-arrow {
+  width: 32px; height: 32px;
+  border: 1px solid var(--brd);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  transition: border-color .2s, background .2s;
+}
+#nav:hover #nav-arrow { border-color: var(--pulse); background: rgba(200,255,0,.07); }
+
+/* ─── GRID BG ─── */
+.bg-grid::before {
+  content:'';
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(200,255,0,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(200,255,0,.03) 1px, transparent 1px);
+  background-size: 72px 72px;
+  pointer-events:none; z-index:0;
+}
+.bg-glow::after {
+  content:'';
+  position:absolute;
+  width:600px; height:600px; border-radius:50%;
+  background: radial-gradient(circle, rgba(200,255,0,.06) 0%, transparent 68%);
+  top:-120px; right:-120px;
+  pointer-events:none; z-index:0;
+}
+.slide > * { position: relative; z-index: 1; }
+
+/* ─── TYPE ─── */
+.eyebrow {
+  font-family: var(--M);
+  font-size: 9px;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: var(--pulse);
+}
+.eyebrow.red { color: var(--red); }
+.eyebrow.muted { color: var(--dim2); }
+
+.mega {
+  font-family: var(--D);
+  font-weight: 900;
+  font-size: clamp(48px,7.5vw,108px);
+  line-height: .86;
+  letter-spacing: -.05em;
+  color: var(--off);
+}
+.mega em { color: var(--pulse); font-style: normal; }
+.mega .ghost { font-weight: 300; color: var(--dim); }
+
+.h2 {
+  font-family: var(--D);
+  font-weight: 900;
+  letter-spacing: -.045em;
+  line-height: .88;
+  color: var(--off);
+}
+.h2 em { color: var(--pulse); font-style: normal; }
+
+.lead {
+  font-family: var(--M);
+  font-size: 13px;
+  color: var(--dim);
+  line-height: 1.9;
+  max-width: 520px;
+}
+
+/* ─── ENTER ANIMS ─── */
+.in {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .55s ease, transform .55s ease;
+}
+.slide.active .in { opacity: 1; transform: none; }
+.slide.active .in.d1 { transition-delay: .08s; }
+.slide.active .in.d2 { transition-delay: .2s; }
+.slide.active .in.d3 { transition-delay: .34s; }
+.slide.active .in.d4 { transition-delay: .5s; }
+
+/* stagger list rows */
+.slide.active .row-in {
+  opacity: 0;
+  animation: rowIn .4s forwards;
+}
+.slide.active .row-in:nth-child(1) { animation-delay: .18s; }
+.slide.active .row-in:nth-child(2) { animation-delay: .28s; }
+.slide.active .row-in:nth-child(3) { animation-delay: .38s; }
+.slide.active .row-in:nth-child(4) { animation-delay: .48s; }
+.slide.active .row-in:nth-child(5) { animation-delay: .58s; }
+.slide.active .row-in:nth-child(6) { animation-delay: .68s; }
+@keyframes rowIn {
+  from { opacity:0; transform: translateX(-8px); }
+  to   { opacity:1; transform: none; }
+}
+
+/* ════════════════════════════
+   S1 — COVER
+════════════════════════════ */
+#s1 { background: var(--ink); justify-content: space-between; }
+
+.cov-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.sig {
+  font-family: var(--D);
+  font-weight: 900;
+  font-size: 17px;
+  letter-spacing: -.04em;
+  color: var(--off);
+}
+.sig span { color: var(--pulse); }
+
+.cov-mid { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 16px 0; }
+.cov-for {
+  font-family: var(--M);
+  font-size: 10px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--dim2);
+  margin-bottom: 20px;
+}
+
+.cov-bot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  border-top: 1px solid var(--brd);
+  padding-top: 20px;
+}
+.cov-meta {
+  font-family: var(--M);
+  font-size: 10px;
+  letter-spacing: .08em;
+  color: var(--dim2);
+  line-height: 2;
+}
+.cov-hint {
+  font-family: var(--M);
+  font-size: 9px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(200,255,0,.3);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cov-line { width: 36px; height: 1px; background: rgba(200,255,0,.22); }
+
+/* ════════════════════════════
+   S2 — PROBLEMA
+════════════════════════════ */
+#s2 { background: #0d0d0b; gap: 20px; }
+
+.prob-list { display: flex; flex-direction: column; flex: 1; justify-content: center; gap: 0; }
+.prob {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 0 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(226,75,74,.1);
+  align-items: start;
+}
+.prob:last-child { border-bottom: none; }
+.px { font-family: var(--M); font-size: 10px; color: rgba(226,75,74,.45); padding-top: 1px; }
+.pt {
+  font-family: var(--D);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: -.02em;
+  color: var(--off);
+  margin-bottom: 3px;
+}
+.pd { font-family: var(--M); font-size: 11px; color: var(--dim); line-height: 1.75; max-width: none; }
+.pb {
+  display: inline-block;
+  margin-top: 6px;
+  font-family: var(--M);
+  font-size: 8px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--red);
+  border: 1px solid rgba(226,75,74,.3);
+  padding: 2px 7px;
+  border-radius: 2px;
+}
+
+/* ════════════════════════════
+   S3 — VIRADA
+════════════════════════════ */
+#s3 { background: var(--pulse); justify-content: space-between; }
+#s3 .eyebrow { color: rgba(10,10,8,.38); }
+#s3 .h2 { color: var(--ink); }
+#s3 .h2 em { color: rgba(10,10,8,.3); font-style: italic; }
+#s3 .lead { color: rgba(10,10,8,.6); max-width: 600px; font-size: 15px; line-height: 1.85; }
+
+.vir-bot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  border-top: 1px solid rgba(10,10,8,.1);
+  padding-top: 18px;
+}
+.vir-note { font-family: var(--M); font-size: 10px; color: rgba(10,10,8,.38); }
+.vir-arr {
+  font-family: var(--D);
+  font-weight: 900;
+  font-size: 28px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform .2s;
+  line-height: 1;
+}
+.vir-arr:hover { transform: translateX(5px); }
+
+/* ════════════════════════════
+   S4 — SOLUÇÃO
+════════════════════════════ */
+#s4 { background: var(--ink); gap: 16px; }
+
+.pages-g {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 2px;
+  flex: 1;
+  min-height: 0;
+}
+.pc {
+  background: #111110;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  transition: background .2s;
+  min-height: 0;
+}
+.pc:hover { background: #161614; }
+.pc::before {
+  content:''; position:absolute; top:0; left:0; right:0;
+  height: 2px; background: rgba(200,255,0,.1);
+}
+.pc.main { grid-row: 1 / 3; }
+.pc.main::before { background: var(--pulse); }
+.pc-n {
+  font-family: var(--M);
+  font-size: 8px; letter-spacing: .2em; text-transform: uppercase;
+  color: rgba(200,255,0,.3); margin-bottom: 8px;
+}
+.pc.main .pc-n { color: var(--pulse); }
+.pc-t {
+  font-family: var(--D);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: -.025em;
+  color: var(--off);
+  margin-bottom: 6px;
+}
+.pc-d {
+  font-family: var(--M);
+  font-size: 11px; color: var(--dim); line-height: 1.75; flex: 1; max-width: none;
+}
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.tag {
+  font-family: var(--M);
+  font-size: 8px; letter-spacing: .1em; text-transform: uppercase;
+  color: rgba(200,255,0,.45);
+  border: 1px solid rgba(200,255,0,.14); padding: 2px 7px; border-radius: 2px;
+}
+
+/* ════════════════════════════
+   S5 — PROCESSO
+════════════════════════════ */
+#s5 { background: #0d0d0b; gap: 16px; }
+
+.proc-g {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  flex: 1;
+  min-height: 0;
+}
+.prc {
+  background: var(--ink);
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.prc::after {
+  content: '→';
+  position: absolute;
+  top: 20px; right: -9px;
+  font-family: var(--M);
+  font-size: 12px;
+  color: rgba(200,255,0,.18);
+  z-index: 2;
+}
+.prc:last-child::after { display: none; }
+.prc-big {
+  font-family: var(--D);
+  font-weight: 900;
+  font-size: 48px;
+  letter-spacing: -.05em;
+  color: rgba(200,255,0,.07);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.prc-ph {
+  font-family: var(--M);
+  font-size: 8px; letter-spacing: .22em; text-transform: uppercase;
+  color: var(--pulse); margin-bottom: 8px;
+}
+.prc-t {
+  font-family: var(--D);
+  font-weight: 700;
+  font-size: 13px; letter-spacing: -.02em;
+  color: var(--off); margin-bottom: 6px;
+}
+.prc-d {
+  font-family: var(--M);
+  font-size: 11px; color: var(--dim); line-height: 1.75; flex: 1; max-width: none;
+}
+.prc-days {
+  margin-top: 12px;
+  font-family: var(--M);
+  font-size: 9px; letter-spacing: .14em; color: rgba(200,255,0,.28);
+}
+
+/* ════════════════════════════
+   S6 — INVESTIMENTO
+════════════════════════════ */
+#s6 { background: var(--ink); gap: 16px; }
+
+.inv-g {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-height: 0;
+}
+.inv-main {
+  background: #111110;
+  padding: 20px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.inv-lbl {
+  font-family: var(--M);
+  font-size: 9px; letter-spacing: .24em; text-transform: uppercase;
+  color: var(--pulse); margin-bottom: 0;
+}
+.inv-val {
+  font-family: var(--D);
+  font-weight: 900;
+  font-size: clamp(44px,6vw,80px);
+  letter-spacing: -.05em; color: var(--ink); line-height: .88;
+  margin-bottom: 20px;
+}
+.inv-val sup { font-size:.34em; font-weight:300; opacity:.5; vertical-align:super; }
+.inv-lines {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0 2px;
+}
+.inv-ln {
+  display: flex; align-items: baseline; gap: 7px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(200,255,0,.07);
+  font-family: var(--M); font-size: 11px; color: var(--dim);
+}
+.inv-ln:last-child { border-bottom: none; }
+.inv-ln::before { content:'✓'; color: var(--pulse); font-size:9px; flex-shrink:0; }
+.inv-pay {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: rgba(10,10,8,.08);
+  border-radius: 3px;
+}
+.inv-pay-t {
+  font-family: var(--D);
+  font-weight: 700; font-size: 11px; letter-spacing: -.02em;
+  color: var(--ink); margin-bottom: 4px;
+}
+.inv-pay-d {
+  font-family: var(--M);
+  font-size: 11px; color: rgba(10,10,8,.55); line-height: 1.75;
+}
+
+.inv-side { display: flex; flex-direction: column; gap: 2px; }
+.inv-card {
+  background: #111110;
+  padding: 22px 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.inv-card-t {
+  font-family: var(--D); font-weight: 700;
+  font-size: 12px; letter-spacing: -.02em;
+  color: var(--off); margin-bottom: 10px;
+}
+.inv-card-d {
+  font-family: var(--M);
+  font-size: 11px; color: var(--dim); line-height: 1.85; max-width: none;
+}
+.inv-card-d strong { color: var(--pulse); font-weight: 400; }
+
+/* pricing options */
+.price-opts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  flex: 1;
+  min-height: 0;
+}
+.popt {
+  background: #111110;
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+.popt.featured {
+  background: var(--pulse);
+}
+.popt-badge {
+  display: inline-block;
+  font-family: var(--M);
+  font-size: 8px; letter-spacing: .2em; text-transform: uppercase;
+  color: rgba(200,255,0,.6);
+  border: 1px solid rgba(200,255,0,.2);
+  padding: 3px 9px; border-radius: 2px;
+  margin-bottom: 14px;
+  align-self: flex-start;
+}
+.popt.featured .popt-badge {
+  color: rgba(10,10,8,.5);
+  border-color: rgba(10,10,8,.15);
+}
+.popt-val {
+  font-family: var(--D);
+  font-weight: 900;
+  font-size: clamp(36px,5vw,60px);
+  letter-spacing: -.05em;
+  line-height: .88;
+  color: var(--off);
+  margin-bottom: 6px;
+}
+.popt-val sup { font-size:.38em; font-weight:300; opacity:.55; vertical-align:super; }
+.popt.featured .popt-val { color: var(--ink); }
+.popt-when {
+  font-family: var(--M);
+  font-size: 11px;
+  color: var(--dim);
+  margin-bottom: 18px;
+}
+.popt.featured .popt-when { color: rgba(10,10,8,.55); }
+.popt-title {
+  font-family: var(--D);
+  font-weight: 700;
+  font-size: 14px; letter-spacing: -.025em;
+  color: var(--off);
+  margin-bottom: 8px;
+}
+.popt.featured .popt-title { color: var(--ink); }
+.popt-desc {
+  font-family: var(--M);
+  font-size: 11px; color: var(--dim); line-height: 1.8; flex: 1; max-width: none;
+}
+.popt.featured .popt-desc { color: rgba(10,10,8,.6); }
+.popt-saving {
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: rgba(10,10,8,.1);
+  border-radius: 3px;
+  font-family: var(--M);
+  font-size: 11px;
+  color: rgba(10,10,8,.7);
+  line-height: 1.7;
+}
+.popt-saving strong { color: var(--ink); font-weight: 700; }
+
+/* ════════════════════════════
+   S7 — ACEITE
+════════════════════════════ */
+#s7 {
+  background: var(--ink);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 40px;
+}
+.cta-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  max-width: 580px;
+  width: 100%;
+}
+.cta-ey {
+  font-family: var(--M); font-size: 9px; letter-spacing: .26em;
+  text-transform: uppercase; color: rgba(200,255,0,.38); margin-bottom: 20px;
+}
+.cta-h {
+  font-family: var(--D); font-weight: 900;
+  font-size: clamp(40px,7vw,88px);
+  letter-spacing: -.05em; line-height: .86;
+  color: var(--off); margin-bottom: 24px;
+}
+.cta-h em { color: var(--pulse); font-style: normal; display: block; }
+.cta-sub {
+  font-family: var(--M); font-size: 13px;
+  color: var(--dim); max-width: 440px; line-height: 1.9; margin-bottom: 40px;
+}
+.btn-ok {
+  display: inline-flex;
+  align-items: center; justify-content: center; gap: 10px;
+  background: var(--pulse); color: var(--ink);
+  font-family: var(--D); font-weight: 700;
+  font-size: 15px; letter-spacing: -.02em;
+  padding: 18px 48px; border-radius: 4px;
+  border: none; cursor: pointer;
+  transition: transform .15s, opacity .15s;
+}
+.btn-ok:hover { transform: scale(1.03); }
+.btn-ok:active { transform: scale(.97); }
+.btn-ok:disabled { cursor: default; }
+
+.wa-reveal {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  animation: fuUp .55s cubic-bezier(.22,1,.36,1) forwards;
+}
+.wa-reveal.show { display: flex; }
+@keyframes fuUp {
+  from { opacity:0; transform:translateY(16px); }
+  to   { opacity:1; transform:none; }
+}
+.btn-wa {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: #25D366; color: #fff;
+  font-family: var(--D); font-weight: 700;
+  font-size: 14px; letter-spacing: -.02em;
+  padding: 16px 40px; border-radius: 4px;
+  text-decoration: none; transition: opacity .2s;
+}
+.btn-wa:hover { opacity: .9; }
+.wa-note {
+  font-family: var(--M); font-size: 9px;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--dim2);
+}
+
+/* ─── PLAN SELECTOR ─── */
+.plan-opt {
+  background: #111110;
+  border: 1px solid rgba(200,255,0,.1);
+  padding: 16px 18px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+  user-select: none;
+}
+.plan-opt:hover { border-color: rgba(200,255,0,.3); }
+.plan-opt.selected {
+  border-color: var(--pulse);
+  background: rgba(200,255,0,.06);
+}
+.plan-opt-label {
+  font-family: var(--M);
+  font-size: 9px; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--dim2); margin-bottom: 6px;
+}
+.plan-opt.selected .plan-opt-label { color: var(--pulse); }
+.plan-opt-val {
+  font-family: var(--D);
+  font-weight: 900; font-size: 24px; letter-spacing: -.04em;
+  color: var(--off); line-height: 1; margin-bottom: 4px;
+}
+.plan-opt.selected .plan-opt-val { color: var(--pulse); }
+.plan-opt-sub {
+  font-family: var(--M);
+  font-size: 10px; color: var(--dim2);
+}
+
+/* ─── CONFETTI ─── */
+#cvs {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 9999;
+  display: none;
+}
+</style>
+</head>
+<body>
+
+<canvas id="cvs"></canvas>
+<div id="dots"></div>
+<div id="nav"><span id="nav-lbl">próximo</span><div id="nav-arrow">→</div></div>
+
+<div id="deck">
+
+  <!-- ─── S1: COVER ─── -->
+  <div class="slide bg-grid bg-glow active" id="s1">
+    <div class="cov-top in d1">
+      <div class="sig">Mateus<span>.</span></div>
+      <div class="eyebrow muted">Proposta · Abril 2026</div>
+    </div>
+
+    <div class="cov-mid in d2">
+      <div class="cov-for">Para Maxwell Caires · Legacy Investimentos</div>
+      <div class="mega">
+        O site que<br>
+        <span class="ghost">a Legacy</span><br>
+        <em>merece.</em>
+      </div>
+    </div>
+
+    <div class="cov-bot in d3">
+      <div class="cov-meta">
+        13 anos de mercado · R$231M em operações<br>
+        Faria Lima, São Paulo · San Diego, Califórnia
+      </div>
+      <div class="cov-hint">avance para continuar <div class="cov-line"></div></div>
+    </div>
+  </div>
+
+  <!-- ─── S2: PROBLEMA ─── -->
+  <div class="slide" id="s2">
+    <div class="in d1" style="flex-shrink:0;">
+      <div class="eyebrow red" style="margin-bottom:10px;">01 · O diagnóstico</div>
+      <div class="h2" style="font-size:clamp(28px,4vw,48px);margin-bottom:6px;">
+        O site está<br><em style="color:var(--red);">custando clientes.</em>
+      </div>
+      <p class="lead" style="font-size:12px;margin-top:8px;">
+        Analisei o legacyinvestimentos.com antes de montar essa proposta. Não é estético — é estrutural.
+      </p>
+    </div>
+
+    <div class="prob-list in d2">
+      <div class="prob row-in">
+        <div class="px">✕</div>
+        <div>
+          <div class="pt">Todo o menu leva pra erro 404</div>
+          <div class="pd">"Crédito", "Construtoras" e "Clube" — todos os itens do menu abrem página de erro. O lead chega, clica, vai embora. Não volta.</div>
+          <span class="pb">crítico</span>
+        </div>
+      </div>
+      <div class="prob row-in">
+        <div class="px">✕</div>
+        <div>
+          <div class="pt">Nenhum CTA acima do fold</div>
+          <div class="pd">O primeiro botão aparece centenas de pixels abaixo. O visitante não sabe o que fazer. Sem direção, sem ação.</div>
+          <span class="pb">alto impacto</span>
+        </div>
+      </div>
+      <div class="prob row-in">
+        <div class="px">✕</div>
+        <div>
+          <div class="pt">O site parece que travou</div>
+          <div class="pd">A animação de scroll gera telas completamente pretas sem aviso. O visitante acha que tem bug e fecha a aba.</div>
+          <span class="pb">UX</span>
+        </div>
+      </div>
+      <div class="prob row-in">
+        <div class="px">✕</div>
+        <div>
+          <div class="pt">R$231M de operações — conteúdo de cartão de visita</div>
+          <div class="pd">Sem equipe, sem processo, sem um case. Uma empresa com 13 anos e presença nos EUA não pode se apresentar assim.</div>
+          <span class="pb">credibilidade</span>
+        </div>
+      </div>
+      <div class="prob row-in">
+        <div class="px">✕</div>
+        <div>
+          <div class="pt">Único contato: e-mail solto no rodapé</div>
+          <div class="pd">Sem formulário, sem WhatsApp. O lead que quase virou cliente não tem por onde entrar.</div>
+          <span class="pb">conversão</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── S3: VIRADA ─── -->
+  <div class="slide" id="s3">
+    <div class="in d1" style="flex-shrink:0;">
+      <div class="eyebrow" style="margin-bottom:10px;">02 · A virada</div>
+    </div>
+
+    <div class="in d2" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:28px;">
+      <div class="h2" style="font-size:clamp(36px,6vw,76px);">
+        Mesmo estilo.<br>
+        <em>Estrutura nova.</em><br>
+        14 dias.
+      </div>
+      <p class="lead" style="color:rgba(10,10,8,.62);font-size:15px;line-height:1.9;max-width:520px;">
+        A identidade da Legacy fica. O que muda é tudo que está quebrando por baixo — as páginas que não existem, os CTAs que somem, o conteúdo que não convence.
+      </p>
+    </div>
+
+    <div class="vir-bot in d3">
+      <div class="vir-note">Framer · domínio próprio · suporte incluso</div>
+      <div class="vir-arr" onclick="goTo(3)">→</div>
+    </div>
+  </div>
+
+  <!-- ─── S4: SOLUÇÃO ─── -->
+  <div class="slide" id="s4">
+    <div class="in d1" style="flex-shrink:0;">
+      <div class="eyebrow" style="margin-bottom:8px;">03 · A entrega</div>
+      <div class="h2" style="font-size:clamp(24px,3.5vw,44px);">5 páginas que <em>trabalham</em> por vocês</div>
+    </div>
+
+    <div class="pages-g">
+      <div class="pc main row-in">
+        <div class="pc-n">Página 01 · Principal</div>
+        <div class="pc-t" style="font-size:16px;">Homepage</div>
+        <div class="pc-d">Hero com headline direta e CTA acima do fold. Os 3 pilares como cards visuais — não como bullets. Números da Legacy com contexto real. Logos dos bancos parceiros. Formulário de contato.</div>
+        <div class="tags">
+          <span class="tag">hero</span><span class="tag">CTA</span><span class="tag">social proof</span>
+        </div>
+      </div>
+      <div class="pc row-in">
+        <div class="pc-n">Página 02</div>
+        <div class="pc-t">Crédito Imobiliário</div>
+        <div class="pc-d">PF e PJ. Plataforma multibancos. Processo em etapas. Formulário de solicitação.</div>
+        <div class="tags"><span class="tag">PF/PJ</span><span class="tag">formulário</span></div>
+      </div>
+      <div class="pc row-in">
+        <div class="pc-n">Página 03</div>
+        <div class="pc-t">Construtoras & Incorporadoras</div>
+        <div class="pc-d">Funding por fase do empreendimento. R$2M+ mínimo. Tom B2B. CTA direto.</div>
+        <div class="tags"><span class="tag">B2B</span><span class="tag">funding</span></div>
+      </div>
+      <div class="pc row-in">
+        <div class="pc-n">Página 04</div>
+        <div class="pc-t">Clube de Investidores</div>
+        <div class="pc-d">Exclusividade como posicionamento. Candidatura restrita com formulário.</div>
+        <div class="tags"><span class="tag">exclusivo</span><span class="tag">clube</span></div>
+      </div>
+      <div class="pc row-in">
+        <div class="pc-n">Página 05</div>
+        <div class="pc-t">Contato</div>
+        <div class="pc-d">Formulário funcional. Faria Lima + San Diego. Múltiplos canais.</div>
+        <div class="tags"><span class="tag">formulário</span><span class="tag">canais</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── S5: PROCESSO ─── -->
+  <div class="slide" id="s5">
+    <div class="in d1" style="flex-shrink:0;">
+      <div class="eyebrow" style="margin-bottom:8px;">04 · O processo</div>
+      <div class="h2" style="font-size:clamp(24px,3.5vw,44px);">14 dias. <em>4 etapas.</em></div>
+      <p class="lead" style="margin-top:8px;font-size:12px;">Você aprova cada fase antes de avançar. Nada vai pro ar sem o seu ok.</p>
+    </div>
+
+    <div class="proc-g">
+      <div class="prc row-in">
+        <div class="prc-big">01</div>
+        <div class="prc-ph">Kickoff</div>
+        <div class="prc-t">Alinhamento</div>
+        <div class="prc-d">O que vai em cada página — textos, fotos, logos. Você manda o material, eu estruturo tudo.</div>
+        <div class="prc-days">Dia 1</div>
+      </div>
+      <div class="prc row-in">
+        <div class="prc-big">02</div>
+        <div class="prc-ph">Build</div>
+        <div class="prc-t">Construção no Framer</div>
+        <div class="prc-d">5 páginas sendo construídas. Você acompanha em tempo real pelo link de preview.</div>
+        <div class="prc-days">Dias 2 – 7</div>
+      </div>
+      <div class="prc row-in">
+        <div class="prc-big">03</div>
+        <div class="prc-ph">Revisão</div>
+        <div class="prc-t">Aprovação e ajustes</div>
+        <div class="prc-d">Você revisa tudo. Até 2 rodadas inclusas — textos, cores, ordem. O que precisar.</div>
+        <div class="prc-days">Dias 8 – 11</div>
+      </div>
+      <div class="prc row-in">
+        <div class="prc-big">04</div>
+        <div class="prc-ph">Entrega</div>
+        <div class="prc-t">No ar</div>
+        <div class="prc-d">Site publicado com seu domínio. 7 dias de suporte depois da publicação.</div>
+        <div class="prc-days">Dias 12 – 14</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── S6: INVESTIMENTO ─── -->
+  <div class="slide" id="s6">
+    <div class="in d1" style="flex-shrink:0;display:flex;justify-content:space-between;align-items:flex-end;">
+      <div>
+        <div class="eyebrow" style="margin-bottom:8px;">05 · O investimento</div>
+        <div class="h2" style="font-size:clamp(24px,3.5vw,44px);">Tudo isso. <em id="headline-price">R$2.000.</em></div>
+        <p class="lead" style="margin-top:8px;font-size:12px;">Incluso nos dois planos abaixo.</p>
+      </div>
+      <!-- urgência -->
+      <div id="urgency-box" style="text-align:right;flex-shrink:0;">
+        <div id="urgency-today" style="display:none;">
+          <div style="font-family:var(--M);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin-bottom:4px;">valores sobem em</div>
+          <div id="countdown" style="font-family:var(--D);font-weight:900;font-size:clamp(22px,3vw,36px);letter-spacing:-.04em;color:var(--off);line-height:1;">--:--:--</div>
+        </div>
+        <div id="urgency-expired" style="display:none;">
+          <div style="font-family:var(--M);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin-bottom:4px;">valores atualizados</div>
+          <div style="font-family:var(--D);font-weight:900;font-size:13px;letter-spacing:-.02em;color:rgba(244,241,234,.4);text-decoration:line-through;">À vista R$2.000 · 2x R$2.500</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- o que você leva -->
+    <div class="inv-main in d2" style="flex-shrink:0;">
+      <div>
+        <div class="inv-lbl">O que está incluso nos dois planos</div>
+      </div>
+      <div class="inv-lines">
+        <div class="inv-ln">5 páginas completas no Framer</div>
+        <div class="inv-ln">Formulários funcionais em cada página</div>
+        <div class="inv-ln">Responsivo — desktop, tablet e mobile</div>
+        <div class="inv-ln">Publicação com seu domínio</div>
+        <div class="inv-ln">SEO básico em todas as páginas</div>
+        <div class="inv-ln">2 rodadas de revisão inclusas</div>
+        <div class="inv-ln">7 dias de suporte pós-entrega</div>
+      </div>
+    </div>
+
+    <!-- opções de pagamento -->
+    <div class="price-opts in d3">
+
+      <!-- opção 1: parcelado (âncora) -->
+      <div class="popt">
+        <span class="popt-badge">parcelado</span>
+        <div class="popt-val"><sup>R$</sup><span class="price-parcela">2.500</span></div>
+        <div class="popt-when">50% agora · 50% na entrega</div>
+        <div class="popt-title">Pagamento em 2x</div>
+        <div class="popt-desc">
+          <span class="desc-parcela">R$1.250</span> na aprovação para começar.<br>
+          <span class="desc-parcela">R$1.250</span> quando o site estiver no ar e aprovado.<br><br>
+          Pix ou transferência bancária.
+        </div>
+      </div>
+
+      <!-- opção 2: à vista (destaque) -->
+      <div class="popt featured">
+        <span class="popt-badge">recomendado · à vista</span>
+        <div class="popt-val"><sup>R$</sup><span class="price-avista">2.000</span></div>
+        <div class="popt-when">100% na aprovação · início imediato</div>
+        <div class="popt-title">Pagamento único</div>
+        <div class="popt-desc">
+          Paga tudo agora e o projeto começa no mesmo dia.<br><br>
+          Pix ou transferência bancária.
+        </div>
+        <div class="popt-saving">
+          <strong>Você economiza <span class="price-economia">R$500</span></strong> em relação ao parcelado.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─── S7: ACEITE ─── -->
+  <div class="slide bg-grid bg-glow" id="s7">
+    <div class="cta-wrap">
+      <div class="cta-ey in d1">06 · A decisão</div>
+      <h2 class="cta-h in d2">Maxwell,<br><em>bora fazer?</em></h2>
+      <p class="cta-sub in d3">
+        Escolhe o plano e me manda mensagem — a Legacy tem um site novo em 14 dias.
+      </p>
+
+      <!-- seletor de plano -->
+      <div class="in d4" style="width:100%;max-width:480px;">
+        <div style="font-family:var(--M);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim2);margin-bottom:10px;">qual plano?</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:24px;">
+          <div class="plan-opt" id="plan-avista" onclick="selectPlan('avista')">
+            <div class="plan-opt-label">À vista</div>
+            <div class="plan-opt-val">R$<span class="price-avista">2.000</span></div>
+            <div class="plan-opt-sub">pagamento único</div>
+          </div>
+          <div class="plan-opt" id="plan-parcela" onclick="selectPlan('parcela')">
+            <div class="plan-opt-label">Parcelado</div>
+            <div class="plan-opt-val">R$<span class="price-parcela">2.500</span></div>
+            <div class="plan-opt-sub">50% + 50%</div>
+          </div>
+        </div>
+
+        <button class="btn-ok" id="btn-ok" onclick="accept()" disabled style="width:100%;opacity:.4;cursor:not-allowed;">
+          Escolha um plano acima
+        </button>
+
+        <div class="wa-reveal" id="wa">
+          <a class="btn-wa" id="wa-link" href="#" target="_blank" style="width:100%;justify-content:center;">
+            💬 &nbsp; Abrir WhatsApp
+          </a>
+          <div class="wa-note" id="wa-validade"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /#deck -->
+
+<script>
+/* ═══════════════════════════
+   PRICING
+═══════════════════════════ */
+const PRICE = {
+  today:   { avista: 2000, parcela: 2500, parcela_half: 1250, economia: 500 },
+  expired: { avista: 2700, parcela: 3500, parcela_half: 1750, economia: 800 },
+};
+
+// Deadline = fim do dia de hoje (meia-noite)
+const deadline = new Date();
+deadline.setHours(23, 59, 59, 999);
+
+function isExpired() { return new Date() > deadline; }
+
+function fmt(n) { return n.toLocaleString('pt-BR'); }
+
+function applyPrices(p) {
+  // valores nos cards
+  document.querySelectorAll('.price-avista').forEach(el => el.textContent = fmt(p.avista));
+  document.querySelectorAll('.price-parcela').forEach(el => el.textContent = fmt(p.parcela));
+  document.querySelectorAll('.desc-parcela').forEach(el => el.textContent = 'R$' + fmt(p.parcela_half));
+  document.querySelectorAll('.price-economia').forEach(el => el.textContent = 'R$' + fmt(p.economia));
+  // headline do slide
+  const hl = document.getElementById('headline-price');
+  if (hl) hl.textContent = 'R$' + fmt(p.avista) + '.';
+  // re-sincroniza seletor se já escolheu
+  if (selectedPlan) buildWALink();
+}
+
+function initPricing() {
+  const expired = isExpired();
+  const p = expired ? PRICE.expired : PRICE.today;
+  applyPrices(p);
+
+  const boxToday   = document.getElementById('urgency-today');
+  const boxExpired = document.getElementById('urgency-expired');
+
+  if (expired) {
+    if (boxExpired) boxExpired.style.display = 'block';
+  } else {
+    if (boxToday) boxToday.style.display = 'block';
+    startCountdown();
+  }
+}
+
+function startCountdown() {
+  const el = document.getElementById('countdown');
+  if (!el) return;
+
+  function tick() {
+    const diff = deadline - new Date();
+    if (diff <= 0) {
+      // virou — atualiza preços e mostra expirado
+      applyPrices(PRICE.expired);
+      document.getElementById('urgency-today').style.display   = 'none';
+      document.getElementById('urgency-expired').style.display = 'block';
+      return;
+    }
+    const h = String(Math.floor(diff / 3600000)).padStart(2,'0');
+    const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2,'0');
+    const s = String(Math.floor((diff % 60000) / 1000)).padStart(2,'0');
+    el.textContent = `${h}:${m}:${s}`;
+    setTimeout(tick, 1000);
+  }
+  tick();
+}
+
+/* ═══════════════════════════
+   PLAN SELECTOR
+═══════════════════════════ */
+let selectedPlan = null;
+
+function selectPlan(plan) {
+  selectedPlan = plan;
+  document.getElementById('plan-avista').classList.toggle('selected', plan === 'avista');
+  document.getElementById('plan-parcela').classList.toggle('selected', plan === 'parcela');
+
+  const btn = document.getElementById('btn-ok');
+  btn.disabled = false;
+  btn.style.opacity = '1';
+  btn.style.cursor  = 'pointer';
+  btn.textContent   = plan === 'avista'
+    ? 'Topo — pago à vista →'
+    : 'Topo — pago parcelado →';
+
+  buildWALink();
+}
+
+function buildWALink() {
+  const p = isExpired() ? PRICE.expired : PRICE.today;
+  const link = document.getElementById('wa-link');
+  if (!link || !selectedPlan) return;
+
+  const valor = selectedPlan === 'avista'
+    ? `R$${fmt(p.avista)} à vista`
+    : `R$${fmt(p.parcela)} parcelado (50%+50%)`;
+
+  const msg = encodeURIComponent(
+    `Oi Mateus, topei a proposta da Legacy! Vou no plano ${valor}. Bora!`
+  );
+  link.href = `https://wa.me/5544999020992?text=${msg}`;
+}
+
+/* ═══════════════════════════
+   SLIDE ENGINE
+═══════════════════════════ */
+const slides = [...document.querySelectorAll('.slide')];
+const deck   = document.getElementById('deck');
+const N      = slides.length;
+let cur      = 0;
+
+const dotsEl = document.getElementById('dots');
+slides.forEach((_, i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function syncDots() {
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+}
+function syncNav() {
+  const nav = document.getElementById('nav');
+  const lbl = document.getElementById('nav-lbl');
+  nav.style.display = cur === N - 1 ? 'none' : 'flex';
+  lbl.textContent   = cur === N - 2 ? 'aceitar' : 'próximo';
+}
+function goTo(i) {
+  if (i < 0 || i >= N) return;
+  slides[cur].classList.remove('active');
+  cur = i;
+  deck.style.transform = `translateX(${-cur * 100}vw)`;
+  slides[cur].classList.add('active');
+  syncDots();
+  syncNav();
+}
+
+document.getElementById('nav').onclick = () => goTo(cur + 1);
+document.addEventListener('keydown', e => {
+  if (['ArrowRight','ArrowDown',' '].includes(e.key)) goTo(cur + 1);
+  if (['ArrowLeft','ArrowUp'].includes(e.key))        goTo(cur - 1);
+});
+let tx = 0;
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, {passive:true});
+document.addEventListener('touchend',   e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 48) goTo(dx < 0 ? cur + 1 : cur - 1);
+});
+
+syncNav();
+
+/* ═══════════════════════════
+   CONFETTI
+═══════════════════════════ */
+function confetti() {
+  const cvs = document.getElementById('cvs');
+  const ctx  = cvs.getContext('2d');
+  cvs.style.display = 'block';
+  cvs.width = innerWidth; cvs.height = innerHeight;
+  const COLS = ['#C8FF00','#F4F1EA','#A8D900','#fff','#C8FF00','#A8D900'];
+  const P = Array.from({length:200}, () => ({
+    x: Math.random()*cvs.width, y: Math.random()*cvs.height - cvs.height,
+    w: Math.random()*9+5, h: Math.random()*5+3,
+    c: COLS[Math.random()*COLS.length|0],
+    vx:(Math.random()-.5)*4, vy:Math.random()*4.5+2.5,
+    r:Math.random()*360, vr:(Math.random()-.5)*7,
+  }));
+  let t0=null, raf;
+  (function draw(ts){
+    if(!t0) t0=ts;
+    const el=ts-t0, fade=Math.max(0,1-(el-2200)/1200);
+    ctx.clearRect(0,0,cvs.width,cvs.height);
+    P.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; p.vy*=1.008;
+      ctx.save(); ctx.globalAlpha=fade;
+      ctx.translate(p.x,p.y); ctx.rotate(p.r*Math.PI/180);
+      ctx.fillStyle=p.c; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+    });
+    if(el<3400) raf=requestAnimationFrame(draw);
+    else { cvs.style.display='none'; cancelAnimationFrame(raf); }
+  })(performance.now());
+}
+
+/* ═══════════════════════════
+   ACCEPT
+═══════════════════════════ */
+function accept() {
+  if (!selectedPlan) return;
+  const btn = document.getElementById('btn-ok');
+  btn.textContent = '✓ Combinado!';
+  btn.style.background = '#A8D900';
+  btn.disabled = true;
+
+  // mostra validade no rodapé do CTA
+  const p = isExpired() ? PRICE.expired : PRICE.today;
+  const val = document.getElementById('wa-validade');
+  if (val) {
+    val.textContent = selectedPlan === 'avista'
+      ? `R$${fmt(p.avista)} à vista · +55 44 99902-0992 · mateuscremon.framer.ai`
+      : `R$${fmt(p.parcela)} parcelado · +55 44 99902-0992 · mateuscremon.framer.ai`;
+  }
+
+  confetti();
+  setTimeout(() => document.getElementById('wa').classList.add('show'), 900);
+}
+
+/* ═══════════════════════════
+   INIT
+═══════════════════════════ */
+initPricing();
+</script>
+</body>
+</html>
